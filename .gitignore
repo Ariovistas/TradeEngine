@@ -1,0 +1,28 @@
+# build output
+target/
+*.class
+
+# local run data (H2 files, operator token, walkthrough state, journal exports)
+data/
+*.jsonl
+*.log
+
+# secrets and local settings
+.env
+.env.*
+*.token
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo

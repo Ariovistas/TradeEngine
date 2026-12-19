@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.ariovistas.tradeengine</groupId>
+        <artifactId>tradeengine-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+    <artifactId>tradeengine-walkthrough</artifactId>
+    <name>TradeEngine walkthrough</name>
+    <description>Scripted HTTP walkthrough of the plan's demo: empty book to fill, cancel, restart and replay.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.ariovistas.tradeengine</groupId>
+            <artifactId>tradeengine-core</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <finalName>tradeengine-walkthrough</finalName>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>io.ariovistas.tradeengine.walkthrough.Walkthrough</mainClass>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,9 @@
+**/target/
+**/node_modules/
+data/
+.git/
+.github/
+docs/screenshots/
+*.log
+.env
+.env.*

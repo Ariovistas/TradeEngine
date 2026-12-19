@@ -1,0 +1,81 @@
+# TradeEngine with Docker Compose. SIMULATION ONLY: synthetic instruments and accounts.
+# Every port is bound to localhost. The passwords and tokens below are local-development values
+# that you set yourself; nothing here is a real secret.
+#
+#   export TRADEENGINE_ADMIN_TOKEN=pick-a-long-local-value
+#   docker compose up --build                         # exchange service on an H2 file database
+#   docker compose --profile postgres up --build      # the same service on PostgreSQL 16
+#   docker compose --profile observability up         # adds Prometheus on 127.0.0.1:9090
+#
+# Then open http://127.0.0.1:8074/ (or :8075 for the PostgreSQL variant).
+x-exchange: &exchange
+  build: .
+  image: tradeengine:local
+  environment: &exchange-env
+    TRADEENGINE_ADMIN_TOKEN: ${TRADEENGINE_ADMIN_TOKEN:?set TRADEENGINE_ADMIN_TOKEN to a long local value}
+    TRADEENGINE_SNAPSHOT_EVERY: "500"
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  restart: unless-stopped
+
+services:
+  exchange:
+    <<: *exchange
+    ports:
+      - "127.0.0.1:8074:8074"
+    volumes:
+      - exchange-data:/data
+
+  postgres:
+    profiles: [postgres]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tradeengine
+      POSTGRES_USER: tradeengine
+      POSTGRES_PASSWORD: tradeengine-local
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tradeengine", "-d", "tradeengine"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  exchange-pg:
+    <<: *exchange
+    profiles: [postgres]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *exchange-env
+      SPRING_PROFILES_ACTIVE: postgres
+      TRADEENGINE_DB_URL: jdbc:postgresql://postgres:5432/tradeengine
+      TRADEENGINE_DB_USER: tradeengine
+      TRADEENGINE_DB_PASSWORD: tradeengine-local
+      TRADEENGINE_WS_ALLOWED_ORIGINS: http://127.0.0.1:8075,http://localhost:8075
+    ports:
+      - "127.0.0.1:8075:8074"
+    volumes:
+      - exchange-pg-data:/data
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on: [exchange]
+
+volumes:
+  exchange-data:
+  exchange-pg-data:
+  pg-data:

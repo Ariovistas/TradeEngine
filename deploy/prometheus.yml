@@ -1,0 +1,8 @@
+# Scrapes the exchange service's Micrometer endpoint inside the compose network.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: tradeengine
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["exchange:8074"]
